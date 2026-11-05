@@ -20,6 +20,10 @@
 
 <p><strong>Retail 12.1.5:</strong> Hunter pet loyalty is not exposed by the Retail client. The addon loads, but keeps the loyalty display hidden when that data is unavailable.</p>
 
+<h2 style="color: #c78be6;">Settings profiles</h2>
+
+<p>Choose a character under <strong>Use settings from</strong> to share the enable, loyalty bar and loyalty rank display choices. LH Tweaks can apply its selected source to all LH addons. <strong>This character</strong> restores your own choices. Loyalty values always come from the current pet.</p>
+
 <h2 style="color: #73c9c4;">More LH addons</h2>
 
 <p>Choose only the pieces you want. Most companion addons require LH Tweaks; LH NameplateQuestInfo also works without it.</p>
@@ -48,6 +52,12 @@
 <p><strong>LH Tweaks is required</strong> and must be installed alongside LH PetStats. I built this for my own hunter and hope it helps other pet owners too. If loyalty information is missing or looks wrong, please tell me in the CurseForge comments.</p>
 
 <h2 style="color: #73c9c4;">Changelog</h2>
+
+<p><strong>1.2.0 - Forever and Retail</strong></p>
+
+<ul>
+  <li>Added character settings profiles for loyalty display choices; pet data remains individual.</li>
+</ul>
 
 <p><strong>1.1.0 - Forever</strong></p>
 

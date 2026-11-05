@@ -11,6 +11,7 @@ end
 
 local function Build(category, layout)
     Addon.category = category
+    LH_LayoutProfiles:AddSetting(category, layout, addonName)
     if not Addon:IsAvailable() then
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Pet loyalty data is unavailable on this client"))
         return

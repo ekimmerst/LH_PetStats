@@ -7,7 +7,7 @@
 ## Notes: Pet loyalty beside the pet portrait, with an LH_ExpBar-style bar.
 ## Notes-deDE: Pet loyalty beside the pet portrait, with an LH_ExpBar-style bar.
 ## Author: LH_PetStats
-## Version: 1.1.0
+## Version: 1.2.0
 ## SavedVariablesPerCharacter: LH_PetStatsDB
 
 LH_PetStats.lua

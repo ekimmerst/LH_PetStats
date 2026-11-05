@@ -10,6 +10,8 @@ local function GetOptions()
     for _, key in ipairs({"enabled", "showBar", "showRank"}) do
         if type(LH_PetStatsDB[key]) ~= "boolean" then LH_PetStatsDB[key] = true end
     end
+    LH_LayoutProfiles:Register(addonName, LH_PetStatsDB, LH_PetStatsDB,
+        {"enabled", "showBar", "showRank"})
     return LH_PetStatsDB
 end
 function Addon:GetOption(key) return GetOptions()[key] end
