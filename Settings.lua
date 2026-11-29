@@ -20,7 +20,7 @@ local function Build(category, layout)
     local parent
     for _, option in ipairs({
         {key = "enabled", label = "Enable pet loyalty information", tooltip = "Show loyalty information beside Blizzard's pet frame for hunter pets with loyalty data. Disabling hides the addon immediately. Saved per character."},
-        {key = "showBar", label = "Show the loyalty bar", tooltip = "Show the gold loyalty bar and its explanatory tooltip. Its fill represents the current rank out of six, not pet XP or progress within a rank. Saved per character."},
+        {key = "showBar", label = "Show the pet experience bar", tooltip = "Show pet XP toward the next pet level, with exact values in the tooltip. Loyalty progress within a rank is not exposed by the client. Saved per character."},
         {key = "showRank", label = "Show the loyalty rank", tooltip = "Show current / maximum loyalty rank beside the pet portrait, without a percentage line. Uses the quest objective text style at 10 points. Saved per character."},
     }) do
         local key = option.key

@@ -48,7 +48,7 @@ local function ReadLoyalty()
     local ok, name = pcall(reader)
     if not ok then return end
     if not Public(name) or type(name) ~= "string" or name == "" then return end
-    -- NetherPetXP's approach: resolve the rank name, then use rank / 6.
+    -- Resolve the localized loyalty name for the separate rank readout.
     local plainName = (name:match("%)%s*(.+)$") or name):match("^%s*(.-)%s*$")
     local english = { "Rebellious", "Unruly", "Submissive", "Dependable", "Faithful", "Best Friend" }
     local rank
@@ -65,6 +65,15 @@ local function ReadLoyalty()
     end
     if rank and (rank < 1 or rank > MAX_LOYALTY) then rank = nil end
     return name, rank
+end
+
+local function ReadPetExperience()
+    if type(GetPetExperience) ~= "function" then return end
+    local ok, current, required = pcall(GetPetExperience)
+    if not ok or not Public(current) or not Public(required)
+        or type(current) ~= "number" or type(required) ~= "number"
+        or required <= 0 or current < 0 then return end
+    return math.min(current, required), required
 end
 
 local function Layout()
@@ -100,12 +109,15 @@ local function Refresh()
     if class ~= "HUNTER" or not UnitExists("pet") then root:Hide(); return end
     local name, rank = ReadLoyalty()
     if not name or not Layout() then root:Hide(); return end
-    local percent = rank and rank / MAX_LOYALTY * 100
-    fill:SetValue(percent or 0)
+    local currentXP, requiredXP = ReadPetExperience()
+    if currentXP then
+        fill:SetMinMaxValues(0, requiredXP)
+        fill:SetValue(currentXP)
+    end
     label:SetText(string.format("%s / %d", rank or "?", MAX_LOYALTY))
-    bar:SetShown(options.showBar)
+    bar:SetShown(options.showBar and currentXP ~= nil)
     label:SetShown(options.showRank)
-    if not options.showBar then HideTooltip() end
+    if not options.showBar or not currentXP then HideTooltip() end
     root:Show()
 end
 
@@ -129,7 +141,7 @@ local function CreateUI()
     fill:SetPoint("BOTTOMRIGHT", -3, 3)
     fill:SetStatusBarTexture("Interface\\AddOns\\LH_PetStats\\Media\\Smooth.tga")
     fill:SetStatusBarColor(1, 0.75, 0.15, 1)
-    fill:SetMinMaxValues(0, 100)
+    fill:SetMinMaxValues(0, 1)
     fill:EnableMouse(false)
     label = root:CreateFontString(nil, "OVERLAY")
     StyleLabel()
@@ -138,12 +150,17 @@ local function CreateUI()
     bar:EnableMouse(true)
     bar:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
-        GameTooltip:SetText(german and "Pet-Loyalität" or "Pet loyalty")
+        GameTooltip:SetText(german and "Pet-Erfahrung" or "Pet experience")
         local name = ReadLoyalty()
         if name then GameTooltip:AddLine(name, 1, 0.75, 0.15, true) end
+        local currentXP, requiredXP = ReadPetExperience()
+        if currentXP then
+            GameTooltip:AddLine(string.format("%d / %d XP (%.1f%%)", currentXP, requiredXP,
+                currentXP / requiredXP * 100), 1, 0.75, 0.15)
+        end
         GameTooltip:AddLine(german
-            and "Wie bei NetherPetXP: Prozent = aktuelle Loyalitätsstufe / 6. Der Fortschritt innerhalb einer Stufe ist in der Beta nicht verfügbar."
-            or "As in NetherPetXP: percent = current loyalty rank / 6. Progress within a rank is not available in the beta.", 1, 1, 1, true)
+            and "Der Balken zeigt Pet-XP bis zum nächsten Pet-Level. Der genaue Fortschritt bis zur nächsten Treuestufe ist nicht verfügbar; dafür zählt auch Zeit mit einem zufriedenen Pet."
+            or "The bar shows pet XP toward the next pet level. Exact progress toward the next loyalty rank is unavailable; time with a happy pet also matters.", 1, 1, 1, true)
         GameTooltip:Show()
     end)
     bar:SetScript("OnLeave", HideTooltip)
@@ -161,7 +178,7 @@ function Addon:SetOption(key, value)
 end
 
 local events = CreateFrame("Frame")
-for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "UNIT_PET", "UNIT_HAPPINESS",
+for _, event in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "UNIT_PET", "UNIT_PET_EXPERIENCE", "UNIT_HAPPINESS",
     "PET_UI_UPDATE", "UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED", "PLAYER_REGEN_ENABLED" }) do
     if not (C_EventUtils and C_EventUtils.IsEventValid) or C_EventUtils.IsEventValid(event) then
         events:RegisterEvent(event)

@@ -8,13 +8,14 @@ from lupa.lua51 import LuaRuntime
 
 lua = LuaRuntime()
 lua.execute('''
-frames={};SlashCmdList={};loyalty='Dependable';class='HUNTER';exists=true;reads=0;secret={}
+frames={};SlashCmdList={};loyalty='Dependable';class='HUNTER';exists=true;reads=0;secret={};xp=25;required=100
 function print() end
 function GetLocale() return 'enUS' end
 function issecretvalue(value) return value==secret end
 function UnitClass() return 'Class',class end
 function UnitExists() return exists end
 C_PetInfo={GetPetLoyalty=function() reads=reads+1;return loyalty end}
+function GetPetExperience() return xp,required end
 local M={}
 function M:SetScript(k,v) self.scripts[k]=v end
 function M:RegisterEvent() end
@@ -26,6 +27,7 @@ function M:GetBottom() return self.bottom or 200 end
 function M:SetPoint(...) self.point={...} end
 function M:ClearAllPoints() self.point=nil end
 function M:SetValue(v) self.value=v end
+function M:SetMinMaxValues(a,b) self.min=a;self.max=b end
 function M:SetText(v) self.text=v end
 function M:SetFont(file,size,flags) self.font={file,size,flags} end
 function M:SetFontObject(style) self.fontObject=style;self.shadow=style.shadow;self.offset=style.offset end
@@ -84,6 +86,9 @@ fire('ADDON_LOADED','LH_PetStats')
 local root,bar=LH_PetStatsFrame,LH_PetStatsLoyaltyBar
 local label=root.label
 assert(root.shown and label.text=='4 / 6' and not label.text:find('%%'))
+local fill=frames[4]
+assert(fill.value==25 and fill.max==100)
+xp=60;fire('UNIT_PET_EXPERIENCE','pet');assert(fill.value==60)
 assert(bar.width==71 and bar.height==10 and bar.point[5]==-2)
 assert(label.font[2]==10 and label.font[3]=='' and label.fontObject==GameFontHighlightSmall)
 -- Late tracker loading adopts its exact font flags/shadow at the original pet-text size.
@@ -97,12 +102,15 @@ local enabled,bars,rank=registry.LH_PetStats_enabled,registry.LH_PetStats_showBa
 assert(enabled.get() and bars.get() and rank.get() and #c.layout.rows==4)
 rank.set(false);assert(bar.shown and not label.shown)
 rank.set(true);bar.scripts.OnEnter(bar);assert(GameTooltip.shown)
+assert(GameTooltip.lines[2]:find('60 / 100 XP'))
 bars.set(false);assert(not bar.shown and label.shown and not GameTooltip.shown)
 enabled.set(false);assert(not root.shown and rank.get() and not bars.get())
 local before=reads;driver.scripts.OnUpdate(driver,1);fire('PET_UI_UPDATE');assert(reads==before)
 SlashCmdList.LH_PETSTATS(' ON ');assert(root.shown and label.shown and not bar.shown)
 assert(notices.LH_PetStats_enabled>0 and c.layout.rows[3].parent==c.layout.rows[2])
 bars.set(true);assert(bar.shown)
+required=0;fire('UNIT_PET_EXPERIENCE','pet');assert(not bar.shown and label.shown)
+required=100;fire('UNIT_PET_EXPERIENCE','pet');assert(bar.shown)
 loyalty='Unknown';fire('PET_UI_UPDATE');assert(label.text=='? / 6' and root.shown)
 loyalty='(Loyalty Level 6) Best Friend';fire('PET_UI_UPDATE');assert(label.text=='6 / 6')
 loyalty=secret;fire('PET_UI_UPDATE');assert(not root.shown)
