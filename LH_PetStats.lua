@@ -2,7 +2,7 @@ local addonName = ...
 local Addon = {}
 LH_PetStats = Addon
 local MAX_LOYALTY = 6
-local root, bar, fill, label
+local root, bar, fill, label, barMode
 local german = GetLocale() == "deDE"
 
 local function GetOptions()
@@ -110,14 +110,34 @@ local function Refresh()
     local name, rank = ReadLoyalty()
     if not name or not Layout() then root:Hide(); return end
     local currentXP, requiredXP = ReadPetExperience()
-    if currentXP then
+    local petLevel, hunterLevel = UnitLevel("pet"), UnitLevel("player")
+    local sameLevel = Public(petLevel) and Public(hunterLevel)
+        and type(petLevel) == "number" and petLevel == hunterLevel
+    barMode = nil
+    if currentXP and currentXP < requiredXP then
+        if sameLevel then
+            -- At the hunter's level, the pet cannot level up; only show reported
+            -- XP activity while it still has a loyalty rank to gain.
+            if rank and rank < MAX_LOYALTY and currentXP > 0 then barMode = "loyalty" end
+        else
+            barMode = "experience"
+        end
+    end
+    if barMode then
         fill:SetMinMaxValues(0, requiredXP)
         fill:SetValue(currentXP)
+        if barMode == "loyalty" then
+            fill:SetStatusBarColor(0.2, 0.8, 0.3, 1)
+            bar:SetBackdropBorderColor(0.2, 0.6, 0.25, 1)
+        else
+            fill:SetStatusBarColor(1, 0.75, 0.15, 1)
+            bar:SetBackdropBorderColor(0.65, 0.59, 0.45, 1)
+        end
     end
     label:SetText(string.format("%s / %d", rank or "?", MAX_LOYALTY))
-    bar:SetShown(options.showBar and currentXP ~= nil)
-    label:SetShown(options.showRank)
-    if not options.showBar or not currentXP then HideTooltip() end
+    bar:SetShown(options.showBar and barMode ~= nil)
+    label:SetShown(options.showRank and rank ~= MAX_LOYALTY)
+    if not options.showBar or not barMode then HideTooltip() end
     root:Show()
 end
 
@@ -150,17 +170,24 @@ local function CreateUI()
     bar:EnableMouse(true)
     bar:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
-        GameTooltip:SetText(german and "Pet-Erfahrung" or "Pet experience")
+        GameTooltip:SetText(barMode == "loyalty"
+            and (german and "Pet-Treue" or "Pet loyalty")
+            or (german and "Pet-Erfahrung" or "Pet experience"))
         local name = ReadLoyalty()
         if name then GameTooltip:AddLine(name, 1, 0.75, 0.15, true) end
         local currentXP, requiredXP = ReadPetExperience()
         if currentXP then
             GameTooltip:AddLine(string.format("%d / %d XP (%.1f%%)", currentXP, requiredXP,
-                currentXP / requiredXP * 100), 1, 0.75, 0.15)
+                currentXP / requiredXP * 100), barMode == "loyalty" and 0.2 or 1,
+                barMode == "loyalty" and 0.8 or 0.75, barMode == "loyalty" and 0.3 or 0.15)
         end
-        GameTooltip:AddLine(german
-            and "Der Balken zeigt Pet-XP bis zum nächsten Pet-Level. Der genaue Fortschritt bis zur nächsten Treuestufe ist nicht verfügbar; dafür zählt auch Zeit mit einem zufriedenen Pet."
-            or "The bar shows pet XP toward the next pet level. Exact progress toward the next loyalty rank is unavailable; time with a happy pet also matters.", 1, 1, 1, true)
+        GameTooltip:AddLine(barMode == "loyalty"
+            and (german
+                and "Das Pet hat dein Level erreicht. Der grüne Balken zeigt die noch gemeldete Pet-XP-Aktivität; der genaue Fortschritt bis zur nächsten Treuestufe ist nicht verfügbar."
+                or "The pet has reached your level. The green bar shows reported pet XP activity; exact progress toward the next loyalty rank is unavailable.")
+            or (german
+                and "Der goldene Balken zeigt Pet-XP bis zum nächsten Pet-Level."
+                or "The gold bar shows pet XP toward the next pet level."), 1, 1, 1, true)
         GameTooltip:Show()
     end)
     bar:SetScript("OnLeave", HideTooltip)

@@ -4,10 +4,10 @@
 ## Group: LH_Tweaks
 ## X-Part-Of: LH_Tweaks
 ## IconTexture: Interface\AddOns\LH_PetStats\Media\Icon
-## Notes: Pet loyalty beside the pet portrait, with a pet XP bar.
-## Notes-deDE: Pet-Treue neben dem Porträt mit einem Pet-Erfahrungsbalken.
+## Notes: Pet loyalty beside the pet portrait, with a pet progress bar.
+## Notes-deDE: Pet-Treue neben dem Porträt mit einem Pet-Fortschrittsbalken.
 ## Author: LH_PetStats
-## Version: 1.2.1
+## Version: 1.2.2
 ## SavedVariablesPerCharacter: LH_PetStatsDB
 
 LH_PetStats.lua

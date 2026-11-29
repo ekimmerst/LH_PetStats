@@ -1,6 +1,6 @@
 <h1 style="color: #d9a94b;">LH PetStats</h1>
 
-<p>Show your hunter pet's loyalty rank beside its portrait, with an optional compact pet experience bar.</p>
+<p>Show your hunter pet's loyalty rank beside its portrait, with an optional compact pet progress bar.</p>
 
 <p>A small loyalty readout for hunter pets, placed beside Blizzard's pet portrait. It gives that useful bit of pet information a home in the existing UI.</p>
 
@@ -8,11 +8,11 @@
 
 <ul>
   <li>The pet's current loyalty rank beside its portrait.</li>
-  <li>An optional gold bar in the LH ExpBar style, with a tooltip showing the pet's current XP and XP needed for its next level.</li>
+  <li>An optional gold XP bar in the LH ExpBar style. When the pet reaches the hunter's level, the bar turns green while the client still reports XP activity and loyalty is below rank 6.</li>
   <li>Independent switches for the rank text and bar.</li>
 </ul>
 
-<p>The bar fills according to the pet's current XP toward its next pet level; the rank text remains a separate loyalty readout. The client does not expose exact progress toward the next loyalty rank, which also depends on time with a happy pet. The bar is hidden when pet XP is unavailable or the pet cannot gain XP. The display appears only for hunter pets with loyalty data.</p>
+<p>Below the hunter's level, the bar fills according to the pet's current XP toward its next pet level. At the hunter's level, a green bar shows reported XP activity while loyalty can still rise. The client does not expose exact progress toward the next loyalty rank, which also depends on time with a happy pet. The bar hides when no progress is reported, and the loyalty readout hides at rank 6/6. The display appears only for hunter pets with loyalty data.</p>
 
 <h2 style="color: #c78be6;">Settings</h2>
 
@@ -52,6 +52,13 @@
 <p><strong>LH Tweaks is required</strong> and must be installed alongside LH PetStats. I built this for my own hunter and hope it helps other pet owners too. If loyalty information is missing or looks wrong, please tell me in the CurseForge comments.</p>
 
 <h2 style="color: #73c9c4;">Changelog</h2>
+
+<p><strong>1.2.2 - Pet progress display</strong></p>
+
+<ul>
+  <li>The gold bar again tracks pet XP until the next pet level. At the hunter's level, it turns green while progress is reported and loyalty can still increase.</li>
+  <li>Hide the 6/6 loyalty readout and hide the bar when progress is no longer reported.</li>
+</ul>
 
 <p><strong>1.2.1 - Pet experience bar</strong></p>
 
